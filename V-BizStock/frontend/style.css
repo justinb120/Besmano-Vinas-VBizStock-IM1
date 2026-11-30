@@ -82,9 +82,7 @@ body {
   background: #2a2f48;
   color: #fff;
 }
-.nav-link.active {
-  box-shadow: inset 3px 0 #887cf5;
-}
+
 .sidebar-footer {
   margin-top: auto;
   color: #aeb5c9;
