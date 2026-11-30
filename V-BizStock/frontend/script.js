@@ -22,6 +22,58 @@
     const el = $(id);
     if (el) el.textContent = message || "";
   };
+  function initMobileNavigation() {
+    const sidebar = document.querySelector(".sidebar");
+    const topbarTitle = document.querySelector(".topbar > div:first-of-type");
+    if (!sidebar || !topbarTitle) return;
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "mobile-menu-toggle";
+    toggle.setAttribute("aria-label", "Open navigation menu");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-controls", "main-navigation");
+    toggle.innerHTML = "&#9776;";
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "sidebar-close";
+    close.setAttribute("aria-label", "Close navigation menu");
+    close.innerHTML = "&times;";
+
+    const backdrop = document.createElement("button");
+    backdrop.type = "button";
+    backdrop.className = "drawer-backdrop";
+    backdrop.setAttribute("aria-label", "Close navigation menu");
+
+    const nav = sidebar.querySelector("nav");
+    if (nav) nav.id = "main-navigation";
+    topbarTitle.prepend(toggle);
+    sidebar.append(close);
+    document.body.append(backdrop);
+
+    const openDrawer = () => {
+      document.body.classList.add("drawer-open");
+      toggle.setAttribute("aria-expanded", "true");
+    };
+    const closeDrawer = () => {
+      document.body.classList.remove("drawer-open");
+      toggle.setAttribute("aria-expanded", "false");
+    };
+
+    toggle.addEventListener("click", openDrawer);
+    close.addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+    sidebar.querySelectorAll(".nav-link").forEach((link) => {
+      link.addEventListener("click", closeDrawer);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeDrawer();
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 680) closeDrawer();
+    });
+  }
   function pageError(message) {
     let el = $("page-error");
     if (!el) {
@@ -657,6 +709,7 @@
 
   /* -------------------------------- boot -------------------------------- */
   async function boot() {
+    initMobileNavigation();
     if (page === "dashboard") {
       on(
         "reset-sales-btn",
