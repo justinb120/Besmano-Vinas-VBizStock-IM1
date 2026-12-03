@@ -1,190 +1,162 @@
 # VBizStock
 
-VBizStock is a web-based sales and inventory management system for small businesses. It uses a Node.js and Express backend, a PostgreSQL database, and a browser-based interface.
+VBizStock is a web-based sales and inventory management system for small businesses. It is built with **Node.js**, **Express**, and **PostgreSQL**, with a browser-based interface served from the `public` directory.
 
 ## Features
 
-- **User authentication** – first-run administrator setup, login, logout, and session handling.
-- **Role-based access** – Admin and Staff roles with permission checks.
-- **Dashboard** – overview of stock and recent inventory activity.
-- **Product management** – manage products, categories, prices, stock quantities, reorder levels, and product status.
-- **Supplier management** – maintain supplier records and associate suppliers with products.
-- **Inventory movements** – record and review stock-in, stock-out, adjustment, and return transactions.
-- **Sales management** – create sales and manage sale items.
-- **User management** – administer system users and their roles.
+- **User authentication** with an initial administrator setup, sign-in, and sign-out
+- **Role-based access** for Admin and Staff accounts
+- **Dashboard** with product counts, low-stock information, recent inventory movements, stock overview, and sales totals (Admin)
+- **Product and category management**
+- **Supplier management** and product-to-supplier records (Admin)
+- **Inventory movement tracking**, including stock-in, stock-out, adjustments, and returns (Admin)
+- **Sales recording and sales history** for Admin and Staff
+- **User account management** (Admin)
 
 ## Technology Stack
 
-| Component | Technology |
-|---|---|
-| Backend | Node.js, Express |
-| Database | PostgreSQL |
-| Database driver | `pg` |
-| Authentication | JSON Web Tokens (`jsonwebtoken`) |
-| Password hashing | `bcryptjs` |
-| Cookie handling | `cookie-parser` |
-| Environment configuration | `dotenv` |
-| Frontend | HTML, CSS, JavaScript |
+- Node.js
+- Express 4
+- PostgreSQL
+- `pg` (PostgreSQL client)
+- `bcryptjs` (password hashing)
+- `jsonwebtoken` and `cookie-parser` (session authentication)
+- HTML, CSS, and browser-side JavaScript
 
 ## Project Structure
 
 ```text
 VbizStock/
 ├── db/
-│   └── VBizStock_DB.sql       # PostgreSQL schema
+│   └── VBizStock_DB.sql       # PostgreSQL schema and initial roles
 ├── public/
 │   ├── index.html
 │   ├── login.html
 │   ├── dashboard.html
 │   ├── products.html
-│   ├── sales.html
 │   ├── suppliers.html
-│   ├── users.html
+│   ├── sales.html
 │   ├── inventory-movements.html
+│   ├── users.html
 │   ├── auth.js
 │   ├── script.js
 │   └── style.css
-├── api.js                     # API routes and application logic
+├── api.js                     # API routes and database operations
 ├── server.js                  # Express application entry point
 ├── package.json
-├── package-lock.json
-└── .env                       # Local environment variables (do not commit)
+└── .env                       # Local environment variables (not committed)
 ```
 
 ## Requirements
 
-Before running the project, install:
+- Node.js (preferably a current LTS release)
+- npm
+- A PostgreSQL database
 
-- [Node.js](https://nodejs.org/) (an LTS release is recommended)
-- npm (included with Node.js)
-- A PostgreSQL database. The project can use a hosted PostgreSQL database such as Supabase or a local PostgreSQL installation.
+## Installation and Setup
 
-## Setup and Installation
+1. **Download or clone the project**, then open a terminal in the project directory (`VbizStock`).
 
-### 1. Get the project
+2. **Install dependencies:**
 
-Extract the project ZIP file, then open a terminal in the `VbizStock` folder.
+   ```bash
+   npm install
+   ```
 
-### 2. Install dependencies
+3. **Create a PostgreSQL database.** You can use a local PostgreSQL installation or a hosted PostgreSQL provider such as Supabase.
 
-```bash
-npm install
-```
+4. **Create the database tables.** Run the SQL script below using your PostgreSQL client or your provider's SQL editor:
 
-### 3. Configure environment variables
+   ```text
+   db/VBizStock_DB.sql
+   ```
 
-Create a `.env` file in the project root:
+   The script creates the tables, indexes, constraints, and the default `Admin` and `Staff` roles.
 
-```env
-DATABASE_URL=your_postgresql_connection_string
-JWT_SECRET=replace_with_a_long_random_secret
-PORT=3000
-```
+5. **Configure environment variables.** Create a `.env` file in the project root with the following values:
 
-- `DATABASE_URL` – PostgreSQL connection string for your database.
-- `JWT_SECRET` – secret used to sign authentication tokens. Use a long, random value and keep it private.
-- `PORT` – local server port. The application defaults to `3000` if this variable is not set.
+   ```env
+   DATABASE_URL=postgresql://USERNAME:PASSWORD@HOST:PORT/DATABASE_NAME
+   JWT_SECRET=replace_with_a_long_random_secret
+   PORT=3000
+   ```
 
-Do not share your `.env` file or commit it to a public repository. Never use the example values above as production secrets.
+   - `DATABASE_URL`: PostgreSQL connection string.
+   - `JWT_SECRET`: A long, random secret used to sign authentication tokens. Keep it private and use the same value across application restarts and deployments.
+   - `PORT`: Port used by the local Express server. The application defaults to `3000` if this value is omitted.
 
-### 4. Create the database tables
+   For a local PostgreSQL database, use its local connection string and credentials. For a hosted database, use the connection string supplied by the provider.
 
-Create a PostgreSQL database, then run the SQL script:
+6. **Start the application:**
 
-```text
-db/VBizStock_DB.sql
-```
+   ```bash
+   npm start
+   ```
 
-For Supabase, open the project's **SQL Editor**, paste the contents of the script, and run it. For a local PostgreSQL setup, execute the script against the database configured in `DATABASE_URL`.
+   For development with Node's watch mode:
 
-The schema creates the tables used for roles, users, categories, suppliers, products, product-supplier relationships, sales, sale items, inventory movements, and application settings. It also inserts the default `Admin` and `Staff` roles.
+   ```bash
+   npm run dev
+   ```
 
-### 5. Start the application
+7. **Open the application** in your browser:
 
-For normal use:
+   ```text
+   http://localhost:3000
+   ```
 
-```bash
-npm start
-```
+   The root URL redirects to the login page.
 
-For development with Node's watch mode:
+## First-Time Administrator Setup
 
-```bash
-npm run dev
-```
+When the database has no user accounts, the application provides the initial setup flow. Create the first administrator account through the setup screen. The setup endpoint only permits account creation while the users table is empty. After setup, sign in with the administrator credentials you created.
 
-The application should be available at:
+## User Roles
 
-```text
-http://localhost:3000
-```
-
-Open the address in a browser. The root page redirects to the login page.
-
-### 6. Set up the administrator account
-
-On the first run, open the login page and use the **Create admin account** setup option. Create the initial administrator account, then sign in.
-
-Keep administrator credentials private.
-
-## Main Application Pages
-
-| Page | Purpose |
+| Role | Access |
 |---|---|
-| Login | Sign in or create the first administrator account |
-| Dashboard | View stock overview and recent inventory movements |
-| Products | Manage products and product categories |
-| Sales | Create sales and manage sale items |
-| Suppliers | Manage suppliers and product-supplier details |
-| Users | Manage system users |
-| Inventory Movements | Record and review inventory transactions |
+| **Admin** | Dashboard, user administration, product/category administration, suppliers, product-supplier records, inventory movements, and sales management |
+| **Staff** | Sign in, view products, and record/view sales according to the application's access rules |
 
 ## API Overview
 
-The backend exposes its API under `/api`.
+The backend API is mounted at `/api`. Routes require authentication unless they are part of the authentication flow.
 
-| Endpoint group | Purpose |
+| Area | Example endpoints | Purpose |
+|---|---|---|
+| Authentication | `/api/auth/status`, `/api/auth/setup`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me` | Setup and manage sign-in sessions |
+| Users and roles | `/api/users`, `/api/roles` | User and role administration |
+| Categories | `/api/categories` | List and manage product categories |
+| Products | `/api/products` | List and manage products |
+| Suppliers | `/api/suppliers`, `/api/product-suppliers` | Manage suppliers and product-supplier relationships |
+| Inventory | `/api/movements` | Review and record inventory movements |
+| Sales | `/api/sales`, `/api/sales/items` | Record and review sales |
+| Dashboard | `/api/dashboard`, `/api/dashboard/reset-sales` | Retrieve dashboard information and reset the displayed sales total baseline |
+
+Access to individual endpoints is controlled by the backend's authentication and role checks.
+
+## Deployment Notes
+
+The Express app can run as a regular Node.js server. `server.js` also exports the Express app for serverless hosting platforms. When deploying:
+
+- Set `DATABASE_URL`, `JWT_SECRET`, and any required `PORT` value in the hosting platform's environment settings.
+- Make sure the hosted PostgreSQL database has been initialized with `db/VBizStock_DB.sql`.
+- Use a strong, persistent `JWT_SECRET`; do not rely on the generated fallback secret in `api.js` for production.
+- Use HTTPS in production so authentication cookies and credentials are protected in transit.
+- Never publish your `.env` file or commit database credentials and secrets to version control.
+
+## Security Reminder
+
+The project archive may contain a local `.env` file. Do not share or publish that file. If its database password or signing secret has been exposed, replace/rotate those credentials and update the deployment environment variables. Keep `.env` excluded from Git; the included `.gitignore` already lists it.
+
+## Available npm Scripts
+
+| Command | Description |
 |---|---|
-| `/api/auth` | Setup, login, logout, session status, and current-user information |
-| `/api/roles` | Retrieve available roles |
-| `/api/users` | User administration |
-| `/api/categories` | Category management |
-| `/api/products` | Product management |
-| `/api/suppliers` | Supplier management |
-| `/api/product-suppliers` | Manage supplier links for products |
-| `/api/movements` | Inventory movement records |
-| `/api/sales` | Sales and sale-item operations |
-| `/api/dashboard` | Dashboard data and sales-total reset operation |
-
-Most application operations require an authenticated session. Some administrative operations are restricted by role.
-
-## Database Notes
-
-The database schema is defined in `db/VBizStock_DB.sql`. It uses primary keys, foreign keys, unique indexes, and check constraints to help maintain data integrity. Product stock and prices, sale quantities, discounts, and inventory movement types are subject to database constraints.
-
-Back up the PostgreSQL database regularly, especially before applying schema changes or deploying a new version.
-
-## Troubleshooting
-
-- **Database connection error:** Check that `DATABASE_URL` is correct, the database is running, and the database accepts connections from your environment.
-- **Missing environment variable:** Confirm that `.env` is in the project root and contains `DATABASE_URL` and `JWT_SECRET`.
-- **Port already in use:** Set `PORT` to another available port in `.env`.
-- **Tables or relation not found:** Make sure `db/VBizStock_DB.sql` has been executed against the same database referenced by `DATABASE_URL`.
-- **Login or session problems:** Check that the account is active and that the application is using a consistent `JWT_SECRET`.
-
-## Security Notes
-
-- Keep `.env` and database credentials private.
-- Use a strong, unique `JWT_SECRET`.
-- Use HTTPS in production.
-- Restrict database access to trusted services and users.
-- Use least-privilege database credentials where practical.
-- Do not expose administrator credentials or production connection strings in source control.
-
-## Development
-
-The main server entry point is `server.js`. API routes and database operations are in `api.js`, while browser-facing files are in `public/`. Database changes should be reflected in `db/VBizStock_DB.sql`.
+| `npm install` | Install project dependencies |
+| `npm start` | Start the application with Node.js |
+| `npm run dev` | Start the application with Node.js watch mode |
 
 ## License
 
-No license information was included in the supplied project files. Add a `LICENSE` file before distributing the project if you intend to publish it as open source.
+No license is specified in the provided project files. Add a `LICENSE` file if you intend to distribute the project under a particular open-source or proprietary license.
