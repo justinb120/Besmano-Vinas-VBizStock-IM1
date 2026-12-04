@@ -44,7 +44,6 @@ VbizStock/
 ├── api.js                     # API routes and database operations
 ├── server.js                  # Express application entry point
 ├── package.json
-└── .env                       # Local environment variables (not committed)
 ```
 
 ## Requirements
